@@ -1,24 +1,40 @@
 from collections.abc import Generator
+from datetime import datetime
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy import DateTime, MetaData, create_engine, func
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.core.config import settings
 
-# The engine manages a pool of connections to PostgreSQL.
-# pool_pre_ping checks a connection is alive before using it.
 engine = create_engine(settings.database_url, pool_pre_ping=True)
-
-# A factory that creates a new Session for each request.
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
+
+# Predictable names for constraints and indexes. This matters for migrations (next step).
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 
 class Base(DeclarativeBase):
-    """All ORM models will inherit from this class."""
+    """All ORM models inherit from this class."""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class CreatedAtMixin:
+    """Reusable column: adds created_at to any model that includes it."""
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 def get_db() -> Generator[Session, None, None]:
-    """FastAPI dependency: give each request its own session, always close it."""
+    """FastAPI dependency: one session per request, always closed."""
     db = SessionLocal()
     try:
         yield db
