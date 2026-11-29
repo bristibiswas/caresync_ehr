@@ -50,3 +50,13 @@ class PatientPage(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+
+
+class PatientUpdate(BaseModel):
+    """Fields a receptionist may change. Identity fields (MRN, birth date) are excluded."""
+
+    phone: Phone | None = None
+    email: EmailStr | None = None
+    address: str | None = None

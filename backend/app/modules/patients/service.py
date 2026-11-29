@@ -5,7 +5,9 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import NotFoundError
 from app.modules.patients.models import Patient
 from app.modules.patients.repository import PatientRepository
-from app.modules.patients.schemas import PatientCreate
+
+from app.modules.patients.schemas import PatientCreate, PatientUpdate
+
 
 
 class PatientService:
@@ -29,7 +31,18 @@ class PatientService:
             raise NotFoundError("Patient", patient_id)
         return patient
 
+
+    def update(self, patient_id: int, data: PatientUpdate) -> Patient:
+        patient = self.get(patient_id)  # raises 404 if the patient doesn't exist
+        for field, value in data.model_dump(exclude_unset=True).items():
+            setattr(patient, field, value)
+        self.db.commit()
+        self.db.refresh(patient)
+        return patient
+
     def search(
         self, *, query: str | None, page: int, page_size: int
     ) -> tuple[Sequence[Patient], int]:
         return self.repo.search(query=query, offset=(page - 1) * page_size, limit=page_size)
+
+      

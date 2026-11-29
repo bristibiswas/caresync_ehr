@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.modules.patients.schemas import PatientCreate, PatientPage, PatientRead
+from app.modules.patients.schemas import PatientCreate, PatientPage, PatientRead, PatientUpdate
 from app.modules.patients.service import PatientService
 
 router = APIRouter(prefix="/patients", tags=["Patients"])
@@ -36,3 +36,8 @@ def list_patients(
 @router.get("/{patient_id}", response_model=PatientRead)
 def get_patient(patient_id: int, service: ServiceDep):
     return service.get(patient_id)
+
+
+@router.patch("/{patient_id}", response_model=PatientRead)
+def update_patient(patient_id: int, data: PatientUpdate, service: ServiceDep):
+    return service.update(patient_id, data)
