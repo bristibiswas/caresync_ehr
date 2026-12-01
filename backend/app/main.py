@@ -2,7 +2,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 import app.core.model_registry  # noqa: F401  (registers all ORM models)
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import AuthenticationError, NotFoundError
+from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.patients.router import router as patients_router
 
@@ -15,9 +16,18 @@ app = FastAPI(
 
 @app.exception_handler(NotFoundError)
 async def not_found_handler(request: Request, exc: NotFoundError) -> JSONResponse:
-    """Centralized error handling: any NotFoundError becomes a clean 404."""
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
+@app.exception_handler(AuthenticationError)
+async def authentication_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
+    return JSONResponse(
+        status_code=401,
+        content={"detail": str(exc)},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 app.include_router(health_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")
 app.include_router(patients_router, prefix="/api/v1")
