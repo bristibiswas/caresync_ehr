@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 import app.core.model_registry  # noqa: F401  (registers all ORM models)
-from app.core.exceptions import AuthenticationError, NotFoundError
+from app.core.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.patients.router import router as patients_router
@@ -26,6 +26,11 @@ async def authentication_handler(request: Request, exc: AuthenticationError) -> 
         content={"detail": str(exc)},
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+
+@app.exception_handler(PermissionDeniedError)
+async def permission_handler(request: Request, exc: PermissionDeniedError) -> JSONResponse:
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
 
 
 app.include_router(health_router, prefix="/api/v1")
