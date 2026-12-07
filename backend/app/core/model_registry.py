@@ -8,3 +8,4 @@ from app.modules.appointments.models import Appointment  # noqa: F401
 from app.modules.auth.models import Role, User  # noqa: F401
 from app.modules.doctors.models import Doctor  # noqa: F401
 from app.modules.patients.models import Patient  # noqa: F401
+from app.modules.audit.models import AuditLog  # noqa: F401
