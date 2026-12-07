@@ -1,25 +1,35 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.modules.auth.dependencies import CurrentUser
-from app.modules.auth.schemas import TokenResponse, UserRead
+from app.modules.auth.schemas import RefreshRequest, TokenResponse, UserRead
 from app.modules.auth.service import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+DbDep = Annotated[Session, Depends(get_db)]
+
 
 @router.post("/login", response_model=TokenResponse)
-def login(
-    form: Annotated[OAuth2PasswordRequestForm, Depends()],
-    db: Annotated[Session, Depends(get_db)],
-):
+def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbDep):
     # The standard form calls the field "username"; we use it for the email.
-    token = AuthService(db).login(form.username, form.password)
-    return TokenResponse(access_token=token)
+    access, refresh = AuthService(db).login(form.username, form.password)
+    return TokenResponse(access_token=access, refresh_token=refresh)
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(data: RefreshRequest, db: DbDep):
+    access, new_refresh = AuthService(db).refresh(data.refresh_token)
+    return TokenResponse(access_token=access, refresh_token=new_refresh)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(data: RefreshRequest, db: DbDep):
+    AuthService(db).logout(data.refresh_token)
 
 
 @router.get("/me", response_model=UserRead)
