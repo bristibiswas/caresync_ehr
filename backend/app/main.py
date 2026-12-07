@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 import app.core.model_registry  # noqa: F401  (registers all ORM models)
 from app.core.exceptions import AuthenticationError, NotFoundError, PermissionDeniedError
+from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
 from app.modules.patients.router import router as patients_router
@@ -36,3 +37,4 @@ async def permission_handler(request: Request, exc: PermissionDeniedError) -> JS
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(patients_router, prefix="/api/v1")
+app.include_router(audit_router, prefix="/api/v1")
