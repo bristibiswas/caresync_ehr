@@ -11,9 +11,11 @@ from app.core.exceptions import (
 from app.modules.appointments.router import router as appointments_router
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.clinical.router import router as clinical_router
 from app.modules.doctors.router import router as doctors_router
 from app.modules.health.router import router as health_router
 from app.modules.patients.router import router as patients_router
+from app.modules.pharmacy.router import router as medicines_router
 
 app = FastAPI(
     title="CareSync EHR API",
@@ -51,4 +53,6 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(patients_router, prefix="/api/v1")
 app.include_router(doctors_router, prefix="/api/v1")
 app.include_router(appointments_router, prefix="/api/v1")
+app.include_router(clinical_router, prefix="/api/v1")
+app.include_router(medicines_router, prefix="/api/v1")
 app.include_router(audit_router, prefix="/api/v1")
