@@ -13,14 +13,14 @@ export default function PatientList() {
     const timeout = setTimeout(() => {
       setSearch(searchInput);
       setPage(1); // a new search always starts back at page 1
-    }, 300);
+    }, 500);
     return () => clearTimeout(timeout);
   }, [searchInput]);
 
   const { data, isLoading, isError, isPlaceholderData } = useQuery({
     queryKey: ["patients", search, page],
-    queryFn: () => fetchPatients({ search, page, pageSize }),
-    placeholderData: keepPreviousData, // keeps showing the old page while the new one loads
+  queryFn: () => fetchPatients({ q: search, page, pageSize }),
+  placeholderData: keepPreviousData, // keeps showing the old page while the new one loads
   });
 
   if (isLoading) return <p>Loading patients...</p>;
@@ -53,7 +53,7 @@ export default function PatientList() {
           {patients.map((p) => (
             <tr key={p.id}>
               <td>{p.mrn}</td>
-              <td>{p.full_name}</td>
+              <td>{p.first_name} {p.last_name}</td>
               <td>{p.date_of_birth}</td>
               <td>{p.phone}</td>
             </tr>

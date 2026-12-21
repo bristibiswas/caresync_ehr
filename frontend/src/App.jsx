@@ -5,6 +5,7 @@ import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import Layout from "./components/Layout";
 import PatientList from "./pages/receptionist/PatientList";
+import ReceptionistDashboard from "./pages/receptionist/ReceptionistDashboard";
 
 // Placeholders — real dashboard content comes in steps 5-7
 function AdminHome() {
@@ -12,7 +13,7 @@ function AdminHome() {
 }
 
 function ReceptionistHome() {
-  return <PatientList />;
+  return <ReceptionistDashboard />;
 }
 
 function DoctorHome() {
