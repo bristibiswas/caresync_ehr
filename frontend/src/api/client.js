@@ -52,6 +52,9 @@ api.interceptors.response.use(
 
     // If the refresh call itself returned 401, stop — refresh token is dead
     if (originalRequest.url?.includes("/auth/refresh")) {
+      if (originalRequest.url?.includes("/auth/login")) {
+        return Promise.reject(error); // a wrong password is not an expired token
+      }
       onAuthFailure();
       return Promise.reject(error);
     }
@@ -91,7 +94,7 @@ api.interceptors.response.use(
     } finally {
       isRefreshing = false;
     }
-  }
+  },
 );
 
 export default api;

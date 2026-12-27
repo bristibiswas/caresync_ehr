@@ -27,7 +27,7 @@ export default function PatientList({ onBook }) {
   if (isError) return <p>Failed to load patients.</p>;
 
   const patients = data?.items ?? [];
-  const totalPages = data?.total_pages ?? 1;
+  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / pageSize));
 
   return (
     <div>

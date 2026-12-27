@@ -3,14 +3,12 @@ import { useAuth } from "../auth/AuthContext";
 
 const NAV_LINKS = {
   admin: [
-    { to: "/admin", label: "Overview" },
+    { to: "/admin", label: "Appointments" },
+    { to: "/admin/doctors", label: "Doctors" },
+    { to: "/admin/audit", label: "Audit log" },
   ],
-  receptionist: [
-    { to: "/receptionist", label: "Patients" },
-  ],
-  doctor: [
-    { to: "/doctor", label: "Today's Appointments" },
-  ],
+  receptionist: [{ to: "/receptionist", label: "Patients" }],
+  doctor: [{ to: "/doctor", label: "Today's Appointments" }],
 };
 
 export default function Layout() {
@@ -21,7 +19,9 @@ export default function Layout() {
     <div className="app-layout">
       <header className="navbar">
         <span>CareSync EHR</span>
-        <span>{user.email} ({user.role})</span>
+        <span>
+          {user.email} ({user.role})
+        </span>
         <button onClick={logout}>Log out</button>
       </header>
 

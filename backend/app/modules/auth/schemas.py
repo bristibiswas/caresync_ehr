@@ -15,3 +15,4 @@ class UserRead(BaseModel):
     id: int
     email: str
     role: str
+    doctor_id: int | None = None
