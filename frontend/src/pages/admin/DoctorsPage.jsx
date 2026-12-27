@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { createDoctor, fetchDoctorsPage } from "../../api/doctors";
 import Pagination from "../../components/Pagination";
+import { useToast } from "../../components/ToastContext";
 
 const PAGE_SIZE = 20;
 
@@ -24,6 +25,7 @@ function CreateDoctorForm({ onDone }) {
     mutationFn: createDoctor,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["doctors"] });
+      toast.success("Doctor created");
       onDone();
     },
     onError: (err) => {

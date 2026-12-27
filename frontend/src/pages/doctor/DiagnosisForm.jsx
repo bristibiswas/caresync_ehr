@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addDiagnosis } from "../../api/encounters";
+import { useToast } from "../../components/ToastContext";
 
 export default function DiagnosisForm({ encounterId }) {
   const queryClient = useQueryClient();
@@ -17,6 +18,7 @@ export default function DiagnosisForm({ encounterId }) {
     mutationFn: (payload) => addDiagnosis(encounterId, payload),
     onSuccess: (updatedEncounter) => {
       queryClient.setQueryData(["encounter", encounterId], updatedEncounter);
+      toast.success("Diagnosis added");
       reset();
     },
     onError: (err) => {

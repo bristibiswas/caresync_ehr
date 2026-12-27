@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useToast } from "../../components/ToastContext";
 import {
   fetchAppointments,
   updateAppointmentStatus,
@@ -65,6 +66,7 @@ export default function CheckInList() {
     mutationFn: ({ id, status }) => updateAppointmentStatus(id, status),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success("Patient checked in");
     },
     onError: () => {
       setActionError(

@@ -7,6 +7,7 @@ import DiagnosisForm from "./DiagnosisForm";
 import PrescriptionForm from "./PrescriptionForm";
 import PatientHistory from "./PatientHistory";
 import PatientName from "./PatientName";
+import { useToast } from "../../components/ToastContext";
 
 export default function EncounterPage() {
   const encounterId = Number(useParams().encounterId);
@@ -28,6 +29,7 @@ export default function EncounterPage() {
       updateAppointmentStatus(encounter.appointment_id, "completed"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success("Visit completed");
       navigate("/doctor");
     },
     onError: () =>

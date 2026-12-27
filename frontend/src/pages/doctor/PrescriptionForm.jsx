@@ -3,6 +3,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addPrescription } from "../../api/encounters";
 import { fetchMedicines } from "../../api/medicines";
+import { useToast } from "../../components/ToastContext";
 
 const emptyItem = {
   medicine_id: "",
@@ -35,6 +36,7 @@ export default function PrescriptionForm({ encounterId }) {
     mutationFn: (payload) => addPrescription(encounterId, payload),
     onSuccess: (updatedEncounter) => {
       queryClient.setQueryData(["encounter", encounterId], updatedEncounter);
+      toast.success("Prescription saved");
       reset({ items: [emptyItem] });
     },
     onError: (err) => {

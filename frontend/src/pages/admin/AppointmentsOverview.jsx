@@ -11,6 +11,7 @@ import {
 } from "../../api/appointments";
 import { fetchDoctors } from "../../api/doctors";
 import Pagination from "../../components/Pagination";
+import { useToast } from "../../components/ToastContext";
 
 const PAGE_SIZE = 20;
 const STATUSES = [
@@ -58,9 +59,19 @@ export default function AppointmentsOverview() {
 
   const cancel = useMutation({
     mutationFn: (id) => updateAppointmentStatus(id, "cancelled"),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["appointments"] }),
-    onError: () => setActionError("Could not cancel this appointment."),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["appointments"],
+      });
+
+      toast.success("Appointment cancelled");
+    },
+
+    onError: () => {
+      setActionError("Could not cancel this appointment.");
+      toast.error("Could not cancel this appointment.");
+    },
   });
 
   // any filter change goes back to page 1

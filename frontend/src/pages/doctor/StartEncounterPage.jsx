@@ -10,6 +10,7 @@ import {
 import { startEncounter } from "../../api/encounters";
 import PatientName from "./PatientName";
 import PatientHistory from "./PatientHistory";
+import { useToast } from "../../components/ToastContext";
 
 export default function StartEncounterPage() {
   const { appointmentId } = useParams();

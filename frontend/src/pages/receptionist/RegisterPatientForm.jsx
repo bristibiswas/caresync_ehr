@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { createPatient } from "../../api/patients";
+import { useToast } from "../../components/ToastContext";
 
 export default function RegisterPatientForm({ onSuccess }) {
   const queryClient = useQueryClient();
@@ -17,6 +18,7 @@ export default function RegisterPatientForm({ onSuccess }) {
     mutationFn: createPatient,
     onSuccess: (newPatient) => {
       queryClient.invalidateQueries({ queryKey: ["patients"] });
+      toast.success("Patient registered");
       reset();
       onSuccess?.(newPatient);
     },
@@ -39,23 +41,40 @@ export default function RegisterPatientForm({ onSuccess }) {
       <h3>Register Patient</h3>
 
       <label htmlFor="first_name">First name</label>
-      <input id="first_name" {...register("first_name", { required: "First name is required" })} />
-      {errors.first_name && <p className="field-error">{errors.first_name.message}</p>}
+      <input
+        id="first_name"
+        {...register("first_name", { required: "First name is required" })}
+      />
+      {errors.first_name && (
+        <p className="field-error">{errors.first_name.message}</p>
+      )}
 
       <label htmlFor="last_name">Last name</label>
-      <input id="last_name" {...register("last_name", { required: "Last name is required" })} />
-      {errors.last_name && <p className="field-error">{errors.last_name.message}</p>}
+      <input
+        id="last_name"
+        {...register("last_name", { required: "Last name is required" })}
+      />
+      {errors.last_name && (
+        <p className="field-error">{errors.last_name.message}</p>
+      )}
 
       <label htmlFor="date_of_birth">Date of birth</label>
       <input
         id="date_of_birth"
         type="date"
-        {...register("date_of_birth", { required: "Date of birth is required" })}
+        {...register("date_of_birth", {
+          required: "Date of birth is required",
+        })}
       />
-      {errors.date_of_birth && <p className="field-error">{errors.date_of_birth.message}</p>}
+      {errors.date_of_birth && (
+        <p className="field-error">{errors.date_of_birth.message}</p>
+      )}
 
       <label htmlFor="gender">Gender</label>
-      <select id="gender" {...register("gender", { required: "Gender is required" })}>
+      <select
+        id="gender"
+        {...register("gender", { required: "Gender is required" })}
+      >
         <option value="">Select...</option>
         <option value="male">Male</option>
         <option value="female">Female</option>
@@ -64,7 +83,10 @@ export default function RegisterPatientForm({ onSuccess }) {
       {errors.gender && <p className="field-error">{errors.gender.message}</p>}
 
       <label htmlFor="phone">Phone</label>
-      <input id="phone" {...register("phone", { required: "Phone is required" })} />
+      <input
+        id="phone"
+        {...register("phone", { required: "Phone is required" })}
+      />
       {errors.phone && <p className="field-error">{errors.phone.message}</p>}
 
       <label htmlFor="email">Email</label>
@@ -76,8 +98,13 @@ export default function RegisterPatientForm({ onSuccess }) {
       {errors.email && <p className="field-error">{errors.email.message}</p>}
 
       <label htmlFor="address">Address</label>
-      <input id="address" {...register("address", { required: "Address is required" })} />
-      {errors.address && <p className="field-error">{errors.address.message}</p>}
+      <input
+        id="address"
+        {...register("address", { required: "Address is required" })}
+      />
+      {errors.address && (
+        <p className="field-error">{errors.address.message}</p>
+      )}
 
       {serverError && <p className="form-error">{serverError}</p>}
 
