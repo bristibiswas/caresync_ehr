@@ -1,24 +1,15 @@
-
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import Layout from "./components/Layout";
-import PatientList from "./pages/receptionist/PatientList";
 import ReceptionistDashboard from "./pages/receptionist/ReceptionistDashboard";
-
-// Placeholders — real dashboard content comes in steps 5-7
-function AdminHome() {
-  return <h2>Admin dashboard</h2>;
-}
-
-function ReceptionistHome() {
-  return <ReceptionistDashboard />;
-}
-
-function DoctorHome() {
-  return <h2>Doctor dashboard</h2>;
-}
+import DoctorDashboard from "./pages/doctor/DoctorDashboard";
+import StartEncounterPage from "./pages/doctor/StartEncounterPage";
+import EncounterPage from "./pages/doctor/EncounterPage";
+import AppointmentsOverview from "./pages/admin/AppointmentsOverview";
+import DoctorsPage from "./pages/admin/DoctorsPage";
+import AuditLogPage from "./pages/admin/AuditLogPage";
 
 function Unauthorized() {
   return <h2>You don't have access to this page.</h2>;
@@ -28,7 +19,8 @@ function HomeRedirect() {
   const { user } = useAuth();
 
   if (user.role === "admin") return <Navigate to="/admin" replace />;
-  if (user.role === "receptionist") return <Navigate to="/receptionist" replace />;
+  if (user.role === "receptionist")
+    return <Navigate to="/receptionist" replace />;
   if (user.role === "doctor") return <Navigate to="/doctor" replace />;
 
   return <Navigate to="/unauthorized" replace />;
@@ -46,15 +38,25 @@ export default function App() {
             <Route path="/" element={<HomeRedirect />} />
 
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-              <Route path="/admin" element={<AdminHome />} />
+              <Route path="/admin" element={<AppointmentsOverview />} />
+              <Route path="/admin/doctors" element={<DoctorsPage />} />
+              <Route path="/admin/audit" element={<AuditLogPage />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={["receptionist"]} />}>
-              <Route path="/receptionist" element={<ReceptionistHome />} />
+              <Route path="/receptionist" element={<ReceptionistDashboard />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={["doctor"]} />}>
-              <Route path="/doctor" element={<DoctorHome />} />
+              <Route path="/doctor" element={<DoctorDashboard />} />
+              <Route
+                path="/doctor/start/:appointmentId"
+                element={<StartEncounterPage />}
+              />
+              <Route
+                path="/doctor/encounters/:encounterId"
+                element={<EncounterPage />}
+              />
             </Route>
           </Route>
         </Route>

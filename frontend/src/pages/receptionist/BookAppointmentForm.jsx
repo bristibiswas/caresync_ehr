@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchDoctors } from "../../api/doctors";
 import { createAppointment } from "../../api/appointments";
+import { useToast } from "../../components/ToastContext";
 
 export default function BookAppointmentForm({ patient, onSuccess }) {
   const queryClient = useQueryClient();
@@ -23,6 +24,7 @@ export default function BookAppointmentForm({ patient, onSuccess }) {
     mutationFn: createAppointment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      toast.success("Appointment booked");
       onSuccess?.();
     },
     onError: (err) => {

@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from "react";
 import api, { setAccessToken, setOnAuthFailure } from "../api/client";
 
 const AuthContext = createContext(null);
@@ -6,6 +13,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true); // true until we've checked for an existing session
+  const restoreStarted = useRef(false);
 
   const clearSession = useCallback(() => {
     setAccessToken(null);
@@ -20,7 +28,7 @@ export function AuthProvider({ children }) {
         await api.post("/auth/logout", { refresh_token: refreshToken });
       }
     } catch {
-      // ignore — we're clearing the local session regardless of server response
+      // ignore: we're clearing the local session regardless of server response
     } finally {
       clearSession();
     }
@@ -51,18 +59,21 @@ export function AuthProvider({ children }) {
 
   // On first mount, try to restore a session from the stored refresh token.
   useEffect(() => {
+    if (restoreStarted.current) return; // StrictMode runs effects twice; refresh must run once
+    restoreStarted.current = true;
+
     async function restoreSession() {
       const refreshToken = localStorage.getItem("refresh_token");
       if (!refreshToken) {
         setIsLoading(false);
         return;
       }
-
       try {
-        const { data } = await api.post("/auth/refresh", { refresh_token: refreshToken });
+        const { data } = await api.post("/auth/refresh", {
+          refresh_token: refreshToken,
+        });
         setAccessToken(data.access_token);
         localStorage.setItem("refresh_token", data.refresh_token);
-
         const { data: me } = await api.get("/auth/me");
         setUser(me);
       } catch {

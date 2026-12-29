@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8000/api/v1";
+const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1";
 
 // Access token lives only in memory — never in localStorage/sessionStorage.
 // AuthContext (next step) will call setAccessToken() after login.
@@ -52,6 +52,9 @@ api.interceptors.response.use(
 
     // If the refresh call itself returned 401, stop — refresh token is dead
     if (originalRequest.url?.includes("/auth/refresh")) {
+      if (originalRequest.url?.includes("/auth/login")) {
+        return Promise.reject(error); // a wrong password is not an expired token
+      }
       onAuthFailure();
       return Promise.reject(error);
     }
@@ -91,7 +94,7 @@ api.interceptors.response.use(
     } finally {
       isRefreshing = false;
     }
-  }
+  },
 );
 
 export default api;
